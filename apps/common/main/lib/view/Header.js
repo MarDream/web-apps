@@ -772,8 +772,7 @@ define([
             options: {
                 branding: {},
                 documentCaption: '',
-                canBack: false,
-                wopi: false
+                canBack: false
             },
 
             el: '#header',
@@ -1044,8 +1043,6 @@ define([
                     $labelDocName = $html.find('#title-doc-name');
                     setTimeout(function() { me.setDocTitle(me.documentCaption); }, 50);
 
-                    me.options.wopi && $labelDocName.attr('maxlength', me.options.wopi.FileNameMaxLength);
-
                     if (config.user.guest && config.canRenameAnonymous) {
                         me.btnUserName = new Common.UI.Button({
                             el: $html.findById('.slot-btn-user-name'),
@@ -1216,6 +1213,9 @@ define([
                 this.setDocTitle(_name);
             },
 
+            setWopi: function () {
+            },
+
             setCanBack: function (value, text) {
                 this.options.canBack = value;
                 this.btnGoBack[value ? 'show' : 'hide']();
@@ -1240,10 +1240,6 @@ define([
 
             getFavorite: function () {
                 return this.options.favorite;
-            },
-
-            setWopi: function(value) {
-                this.options.wopi = value;
             },
 
             setCanRename: function (rename) {
