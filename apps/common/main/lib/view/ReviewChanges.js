@@ -271,6 +271,15 @@ define([
                 Common.UI.BaseView.prototype.initialize.call(this, options);
 
                 this.appConfig = options.mode;
+                if (Common.Locale && typeof Common.Locale.get === 'function') {
+                    this.txtCoAuthMode = Common.Locale.get('txtCoAuthMode', {name: 'Common.Views.ReviewChanges', default: this.txtCoAuthMode});
+                    this.tipCoAuthMode = Common.Locale.get('tipCoAuthMode', {name: 'Common.Views.ReviewChanges', default: this.tipCoAuthMode});
+                    this.strFast = Common.Locale.get('strFast', {name: 'Common.Views.ReviewChanges', default: this.strFast});
+                    this.strFastDesc = Common.Locale.get('strFastDesc', {name: 'Common.Views.ReviewChanges', default: this.strFastDesc});
+                    this.strStrict = Common.Locale.get('strStrict', {name: 'Common.Views.ReviewChanges', default: this.strStrict});
+                    this.strStrictDesc = Common.Locale.get('strStrictDesc', {name: 'Common.Views.ReviewChanges', default: this.strStrictDesc});
+                    this.txtChat = Common.Locale.get('txtChat', {name: 'Common.Views.ReviewChanges', default: this.txtChat});
+                }
                 this.tabOptions = {
                     canCommentResolve: options.tabOptions && options.tabOptions.canCommentResolve != undefined
                         ? options.tabOptions.canCommentResolve

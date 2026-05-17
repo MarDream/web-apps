@@ -1,4 +1,4 @@
-﻿[
+﻿﻿[
     {"src": "ProgramInterface/ProgramInterface.htm", "name": "Belge Düzenleyicinin kullanıcı arayüzüne giriş", "headername": "Program Arayüzü"},
     {"src": "ProgramInterface/FileTab.htm", "name": "Dosya sekmesi"},
     {"src": "ProgramInterface/HomeTab.htm", "name": "Giriş sekmesi"},
@@ -84,7 +84,7 @@
     {"src": "UsageInstructions/SavePrintDownload.htm", "name": "Belgenizi kaydedin, indirin, yazdırın"},
     {"src": "HelpfulHints/AdvancedSettings.htm", "name": "Belge Düzenleyicisinin Gelişmiş Ayarları"},
     {"src": "HelpfulHints/Navigation.htm", "name": "Görünüm Ayarları ve Gezinme Araçları"},
-    {"src": "HelpfulHints/Viewer.htm", "name": "ONLYOFFICE Belge Görüntüleyicisi"},
+    {"src": "HelpfulHints/Viewer.htm", "name": "OMNIDOC Belge Görüntüleyicisi"},
     {"src": "HelpfulHints/Search.htm", "name": "Arama ve Değiştirme İşlevi"},
     {"src": "HelpfulHints/SpellChecking.htm", "name": "Yazım denetimi"},
 	{"src": "UsageInstructions/MathAutoCorrect.htm", "name": "Otomatik Düzeltme Özellikleri"},

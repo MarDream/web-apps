@@ -113,7 +113,7 @@ define([], function () { 'use strict';
         },
 
         _onMessage: function(msg) {
-            if (msg && msg.Referer == "onlyoffice") {
+            if (msg && msg.Referer == "omnidoc") {
                 if ( !_.isEmpty(msg.error) ) {
                     this.trigger('saveaserror', this, msg.error);
                 } else if (!_.isEmpty(msg.message)) {

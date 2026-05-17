@@ -810,10 +810,18 @@ class MainController extends Component {
 
     onServerVersion (buildVersion) {
         if (this.changeServerVersion) return true;
+        if (this.editorConfig && this.editorConfig.mode === 'view') return false;
         const { t } = this.props;
         const _t = t('Main', {returnObjects:true});
 
-        if (About.appVersion() !== buildVersion && !About.compareVersions()) {
+        const normalizeVersion = (version) => {
+            const match = String(version || '').match(/^(\d+\.\d+\.\d+)/);
+            return match ? match[1] : '';
+        };
+        const runtimeVersion = normalizeVersion(About.appVersion());
+        const serverVersion = normalizeVersion(buildVersion);
+
+        if (!About.compareVersions() && runtimeVersion && serverVersion && runtimeVersion !== serverVersion) {
             this.changeServerVersion = true;
             f7.dialog.alert(
                 _t.errorServerVersion,

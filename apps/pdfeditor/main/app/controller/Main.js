@@ -1269,7 +1269,7 @@ define([
                             primary: primary,
                             callback: function(btn) {
                                 if (btn == 'buynow')
-                                    window.open('{{PUBLISHER_URL}}', "_blank");
+                                    var _url = '{{PUBLISHER_URL}}'; if (_url) window.open(_url, '_blank');
                                 else if (btn == 'contact')
                                     window.open('mailto:{{SALES_EMAIL}}', "_blank");
                             }
@@ -1712,6 +1712,51 @@ define([
                 }
             },
 
+            forceViewMode: function() {
+                if (this._state && this._state.forcedViewMode) return;
+
+                var app = this.getApplication(),
+                    viewport = app.getController('Viewport'),
+                    statusbarView = app.getController('Statusbar').getView('Statusbar'),
+                    documentHolder = app.getController('DocumentHolder'),
+                    toolbarController = app.getController('Toolbar'),
+                    leftMenu = app.getController('LeftMenu');
+
+                this._state && (this._state.forcedViewMode = true);
+                this.editorConfig.mode = 'view';
+                this.editorConfig.canRequestEditRights = false;
+
+                this.appOptions.canRequestEditRights = false;
+                this.appOptions.canEdit = false;
+                this.appOptions.isEdit = false;
+                this.appOptions.isPDFAnnotate = false;
+                this.appOptions.isPDFEdit = false;
+                this.appOptions.isPDFFill = false;
+                this.appOptions.canComments = false;
+                this.appOptions.canFillForms = false;
+                this.appOptions.isRestrictedEdit = false;
+                this.appOptions.canSaveToFile = false;
+                this.appOptions.showSaveButton = false;
+                this.appOptions.canSwitchMode = false;
+                this.appOptions.canForcesave = false;
+                this.appOptions.forcesave = false;
+                this.appOptions.canLiveView = false;
+                this.appOptions.canChangeCoAuthoring = false;
+
+                this.disableEditing(true, 'forced-view');
+
+                viewport && viewport.setMode(this.appOptions);
+                statusbarView && statusbarView.setMode(this.appOptions);
+                toolbarController && toolbarController.setMode(this.appOptions);
+                documentHolder && documentHolder.setMode(this.appOptions);
+                leftMenu && leftMenu.setMode(this.appOptions);
+
+                this.api.asc_setPdfViewer(!this.appOptions.isXpsViewer);
+                this.api.asc_setViewMode(true);
+                this.api.asc_setCanSendChanges(false);
+                this.api.asc_setRestriction(Asc.c_oAscRestrictionType.View);
+            },
+
             onError: function(id, level, errData) {
                 switch (id) {
                     case Asc.c_oAscError.ID.LoadingScriptError:
@@ -1941,6 +1986,7 @@ define([
                         break;
 
                     case Asc.c_oAscError.ID.ForcedViewMode:
+                        this.forceViewMode();
                         config.msg = this.errorForcedViewMode;
                         break;
 

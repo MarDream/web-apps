@@ -805,8 +805,20 @@ define([
 
         onServerVersion: function(buildVersion) {
             if (this.changeServerVersion) return true;
+            if (this.editorConfig && this.editorConfig.mode === 'view') return false;
 
-            if (DocsAPI.DocEditor.version() !== buildVersion && !window.compareVersions) {
+            const normalizeVersion = function(version) {
+                const match = String(version || '').match(/^(\d+\.\d+\.\d+)/);
+                return match ? match[1] : '';
+            };
+            const runtimeVersion = normalizeVersion(
+                window.DocsAPI && window.DocsAPI.DocEditor && typeof window.DocsAPI.DocEditor.version === 'function'
+                    ? window.DocsAPI.DocEditor.version()
+                    : ''
+            );
+            const serverVersion = normalizeVersion(buildVersion);
+
+            if (!window.compareVersions && runtimeVersion && serverVersion && runtimeVersion !== serverVersion) {
                 this.changeServerVersion = true;
                 Common.UI.warning({
                     title: this.titleServerVersion,
@@ -899,7 +911,7 @@ define([
                     primary: primary,
                     callback: function(btn) {
                         if (btn == 'buynow')
-                            window.open('{{PUBLISHER_URL}}', "_blank");
+                            var _url = '{{PUBLISHER_URL}}'; if (_url) window.open(_url, '_blank');
                         else if (btn == 'contact')
                             window.open('mailto:{{SALES_EMAIL}}', "_blank");
                     }
@@ -910,24 +922,8 @@ define([
         setBranding: function (value) {
             if ( value && value.logo) {
                 var logo = $('#header-logo');
-                if (value.logo.visible===false) {
-                    logo.addClass('hidden');
-                    logo.parent().removeClass('margin-right-large');
-                    return;
-                }
-
-                if (value.logo.image || value.logo.imageDark || value.logo.imageLight) {
-                    _logoImage = Common.UI.Themes.isDarkTheme() ? (value.logo.imageDark || value.logo.image || value.logo.imageLight) :
-                                                                 (value.logo.imageLight || value.logo.image || value.logo.imageDark);
-                    logo.html('<img src="' + _logoImage + '" style="max-width:300px; max-height:20px;"/>');
-                    logo.css({'background-image': 'none', width: 'auto', height: 'auto'});
-                }
-
-                if (value.logo.url) {
-                    logo.attr('href', value.logo.url);
-                } else if (value.logo.url!==undefined) {
-                    logo.removeAttr('href');logo.removeAttr('target');
-                }
+                logo.addClass('hidden');
+                logo.parent().hide();
             }
         },
 

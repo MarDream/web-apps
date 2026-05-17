@@ -1,7 +1,7 @@
 /**
  * Copyright (c) Ascensio System SIA 2013. All rights reserved
  *
- * http://www.onlyoffice.com
+ * http://www.omnidoc.com
  */
 
 ;(function(DocsAPI, window, document, undefined) {

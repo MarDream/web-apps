@@ -1637,7 +1637,7 @@ define([
                         primary: primary,
                         callback: function(btn) {
                             if (btn == 'buynow')
-                                window.open('{{PUBLISHER_URL}}', "_blank");
+                                var _url = '{{PUBLISHER_URL}}'; if (_url) window.open(_url, '_blank');
                             else if (btn == 'contact')
                                 window.open('mailto:{{SALES_EMAIL}}', "_blank");
                         }
@@ -1935,6 +1935,33 @@ define([
                 if (/^(ca|us)$/i.test(region))
                     Common.Utils.Metric.setDefaultMetric(Common.Utils.Metric.c_MetricUnits.inch);
                 Common.Utils.InternalSettings.set("de-config-region", region);
+            },
+
+            forceViewMode: function() {
+                if (this._state && this._state.forcedViewMode) return;
+
+                this._state && (this._state.forcedViewMode = true);
+                this.editorConfig.mode = 'view';
+                this.editorConfig.canRequestEditRights = false;
+
+                this.appOptions.canRequestEditRights = false;
+                this.appOptions.canEdit = false;
+                this.appOptions.isEdit = false;
+                this.appOptions.canReview = false;
+                this.appOptions.canComments = false;
+                this.appOptions.canFillForms = false;
+                this.appOptions.isRestrictedEdit = false;
+                this.appOptions.canSaveToFile = false;
+                this.appOptions.showSaveButton = false;
+                this.appOptions.canSwitchMode = false;
+                this.appOptions.canForcesave = false;
+                this.appOptions.forcesave = false;
+                this.appOptions.canLiveView = false;
+                this.appOptions.canChangeCoAuthoring = false;
+
+                Common.NotificationCenter.trigger('doc:mode-apply', 'view', true, true);
+                this.api.asc_setViewMode(true);
+                this.api.asc_setCanSendChanges(false);
             },
 
             onDocModeApply: function(mode, force, disableModeButton) {// force !== true - change mode only if not in view mode, disableModeButton: disable or not DocMode button in the header
@@ -2388,6 +2415,7 @@ define([
                         break;
 
                     case Asc.c_oAscError.ID.ForcedViewMode:
+                        this.forceViewMode();
                         config.msg = this.errorForcedViewMode;
                         break;
 
@@ -2679,10 +2707,20 @@ define([
 
             onServerVersion: function(buildVersion) {
                 if (this.changeServerVersion) return true;
+                if (this.editorConfig && this.editorConfig.mode === 'view') return false;
 
-                const cur_version = this.getApplication().getController('LeftMenu').leftMenu.getMenu('about').txtVersionNum;
-                const cropped_version = cur_version.match(/^(\d+.\d+.\d+)/);
-                if (!window.compareVersions && (!cropped_version || cropped_version[1] !== buildVersion)) {
+                const normalizeVersion = function(version) {
+                    const match = String(version || '').match(/^(\d+\.\d+\.\d+)/);
+                    return match ? match[1] : '';
+                };
+                const uiVersion = this.getApplication().getController('LeftMenu').leftMenu.getMenu('about').txtVersionNum;
+                const runtimeVersion = normalizeVersion(
+                    window.DocsAPI && window.DocsAPI.DocEditor && typeof window.DocsAPI.DocEditor.version === 'function'
+                        ? window.DocsAPI.DocEditor.version()
+                        : uiVersion
+                );
+                const serverVersion = normalizeVersion(buildVersion);
+                if (!window.compareVersions && runtimeVersion && serverVersion && runtimeVersion !== serverVersion) {
                     this.changeServerVersion = true;
                     Common.UI.warning({
                         title: this.titleServerVersion,

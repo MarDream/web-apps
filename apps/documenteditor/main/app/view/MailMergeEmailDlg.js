@@ -167,7 +167,7 @@ define([
         },
 
         _onMessage: function(msg) {
-            if (msg && msg.Referer == "onlyoffice") {
+            if (msg && msg.Referer == "omnidoc") {
 //                if ( !_.isEmpty(msg.folder) ) {
 //                    this.trigger('saveasfolder', this, msg.folder); // save last folder url
 //                }

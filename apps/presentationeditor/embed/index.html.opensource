@@ -30,12 +30,7 @@
         }
 
         .loadmask-logo {
-            display:inline-block;
-            min-width:220px;
-            min-height:62px;
-            vertical-align:top;
-            background-image:url('./resources/img/loading-logo.gif');
-            background-repeat:no-repeat;
+            display:none;
         }
     </style>
 
@@ -50,7 +45,6 @@
 
       <div id="loading-mask" class="loadmask">
           <div class="loadmask-body" align="center">
-              <div class="loadmask-logo"></div>
           </div>
       </div>
 
@@ -74,7 +68,7 @@
               </div>
           </div>
           <div class="group center">
-              <span><a id="header-logo" class="brand-logo" href="http://www.onlyoffice.com/" target="_blank"></a></span>
+              <span></span>
           </div>
           <div class="group right">
               <div class="item"><input id="page-number" class="form-control input-xs masked" type="text" value="0"><span class="text" id="pages" tabindex="-1">of 0</span></div>
@@ -216,7 +210,7 @@
                   '<div id="id-error-mask" class="errormask">',
                       '<div class="error-body" align="center">',
                           '<div id="id-error-mask-title" class="title">Your browser is not supported.</div>',
-                          '<div id="id-error-mask-text">Sorry, ONLYOFFICE Document is currently only supported in the latest versions of the Chrome, Firefox, Safari or Internet Explorer web browsers.</div>',
+                          '<div id="id-error-mask-text">Sorry, OMNIDOC Document is currently only supported in the latest versions of the Chrome, Firefox, Safari or Internet Explorer web browsers.</div>',
                       '</div>',
                   '</div>'
               );

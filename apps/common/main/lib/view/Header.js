@@ -138,9 +138,7 @@ define([
                             '</section>' +
                         '</section>';
 
-        var templateLeftBox = '<section class="logo">' +
-                                '<div id="header-logo"><i></i></div>' +
-                            '</section>';
+        var templateLeftBox = '';
 
             var templateTitleBox = '<section id="box-document-title">' +
                                 '<div class="extra"></div>' +
@@ -768,11 +766,27 @@ define([
             }
         }
 
+        function applyWopiTitleRestrictions() {
+            if (!$labelDocName) return;
+
+            var maxLength = appConfig && appConfig.wopi && appConfig.wopi.FileNameMaxLength;
+            if (maxLength === undefined) {
+                maxLength = this.options && this.options.wopi && this.options.wopi.FileNameMaxLength;
+            }
+
+            if (maxLength !== undefined && maxLength !== null) {
+                $labelDocName.attr('maxlength', maxLength);
+            } else {
+                $labelDocName.removeAttr('maxlength');
+            }
+        }
+
         return {
             options: {
                 branding: {},
                 documentCaption: '',
-                canBack: false
+                canBack: false,
+                wopi: false
             },
 
             el: '#header',
@@ -898,6 +912,7 @@ define([
                         if ( me.documentCaption ) {
                             setTimeout(function() { me.setDocTitle(me.documentCaption); }, 50);
                         }
+                        applyWopiTitleRestrictions.call(this);
                     } else {
                         $html.find('#rib-doc-name').hide();
                     }
@@ -1042,6 +1057,7 @@ define([
                     !!$labelDocName && $labelDocName.hide().off();                  // hide document title if it was created in right box
                     $labelDocName = $html.find('#title-doc-name');
                     setTimeout(function() { me.setDocTitle(me.documentCaption); }, 50);
+                    applyWopiTitleRestrictions.call(this);
 
                     if (config.user.guest && config.canRenameAnonymous) {
                         me.btnUserName = new Common.UI.Button({
@@ -1138,17 +1154,9 @@ define([
             setBranding: function (value, config) {
                 this.branding = value;
                 var element = $('#header-logo');
-                var logo = this.getSuitableLogo(value, config);
-                element.toggleClass('logo-light', logo.isLight);
-                if ( value && value.logo && element) {
-                    if (value.logo.visible===false) {
-                        element.addClass('hidden');
-                    } else if (value.logo.image || value.logo.imageDark || value.logo.imageLight) {
-                        _logoImage = logo.image;
-                        element.html('<img src="' + _logoImage + '" style="max-width:300px; max-height:20px; margin: 0;"/>');
-                        element.css({'background-image': 'none', width: 'auto'});
-                        (value.logo.url || value.logo.url===undefined) && element.addClass('link');
-                    }
+                if (element && element.length) {
+                    element.addClass('hidden');
+                    element.parent().hide();
                 }
             },
 
@@ -1172,18 +1180,7 @@ define([
             },
 
             changeLogo: function () {
-                if (!appConfig) return;
-
-                var value = this.branding;
-                var logo = this.getSuitableLogo(value, appConfig, Common.Utils.InternalSettings.get("settings-tab-style"), Common.Utils.InternalSettings.get("settings-tab-background"));
-                $('#header-logo').toggleClass('logo-light', logo.isLight);
-                if ( value && value.logo && (value.logo.visible!==false) && appConfig && (value.logo.image || value.logo.imageDark || value.logo.imageLight)) {
-                    var image = logo.image; // change logo when image was changed
-                    if (image !== _logoImage) {
-                        _logoImage = image;
-                        $('#header-logo img').attr('src', image);
-                    }
-                }
+                return;
             },
 
             setDocumentCaption: function(value) {
@@ -1213,7 +1210,10 @@ define([
                 this.setDocTitle(_name);
             },
 
-            setWopi: function () {
+            setWopi: function (value) {
+                this.options.wopi = value;
+                applyWopiTitleRestrictions.call(this);
+                return this;
             },
 
             setCanBack: function (value, text) {

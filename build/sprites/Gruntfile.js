@@ -29,11 +29,14 @@
  * terms at http://creativecommons.org/licenses/by-sa/4.0/legalcode
  *
  */
+'use strict';
+
+const {buildPngSprite} = require('./png-sprite-task');
+
 module.exports = function (grunt, rootpathprefix) {
     const sprite_name = 'iconssmall';
     const sprite_name_big = 'iconsbig';
     const sprite_name_huge = 'iconshuge';
-    var self = this;
 
     const helpers = {
         parselang: (name, options) => {
@@ -70,22 +73,6 @@ module.exports = function (grunt, rootpathprefix) {
         };
     };
 
-    const configTemplateV2 = opts => {
-        let _editor_res_root = `${_prefix}apps/${opts.editor}/main/resources`,
-            _common_res_root = `${_prefix}apps/common/main/resources`,
-            _scaled_path = `${opts.scale}/${opts.extpath ? opts.extpath : '.'}`;
-        let hbhelpers = {...helpers};
-        hbhelpers.spritepostfix = () => `${opts.extpath ? opts.extpath : 'small'}-${scaling_table[opts.scale]}`;
-        hbhelpers.extracls = () => '.theme-icons-cls-mod2 ';
-        return {
-            src: [`${_editor_res_root}/img/toolbar/v2/${_scaled_path}/*.png`, `${_common_res_root}/img/toolbar/v2/${_scaled_path}/*.png`],
-            dest: `${_editor_res_root}/img/v2/${opts.scale != '1x' ? opts.spritename + '@' + opts.scale : opts.spritename}.png`,
-            destCss: `${_editor_res_root}/less/sprites/${opts.spritename}@${opts.scale}.mod2.less`,
-            cssTemplate: `${_common_res_root}/img/toolbar/${_scaled_path}/.css.handlebars`,
-            algorithm: 'top-down',
-            cssHandlebarsHelpers: hbhelpers
-        };
-    };
     const generate_sprite_tasks = function(editor, mod2=false) {
         const scalings = ['1x','1.25x','1.5x','1.75x','2x'];
 
@@ -93,7 +80,7 @@ module.exports = function (grunt, rootpathprefix) {
                         "cell": "spreadsheeteditor",
                         "slide": "presentationeditor",
                         "pdf": "pdfeditor",
-                        "draw": "visioeditor"}
+                        "draw": "visioeditor"};
 
         const spritename = {'small': sprite_name,
                             'big': sprite_name_big,
@@ -109,12 +96,12 @@ module.exports = function (grunt, rootpathprefix) {
                     scale: `${_scaling_}`,
                     extpath: i ? ext : '',
                     mod2: mod2,
-                })
+                });
             });
         });
 
-        return out
-    }
+        return out;
+    };
 
     const generate_svg_sprite_tasks = function(editor, mod2=false) {
         const alias = {"word": "documenteditor",
@@ -126,7 +113,7 @@ module.exports = function (grunt, rootpathprefix) {
         const mod_task_name_ext = mod2 ? '-v2' : '';
 
         let out = {};
-        ['small', 'big', 'huge'].forEach((ext, i) => {
+        ['small', 'big', 'huge'].forEach((ext) => {
             const ext_path = ext == 'small' ? '' : `${ext}/`;
             out[`${editor}${mod_task_name_ext}-${ext}2.5x`] = {
                 src: [`${_prefix}apps/common/main/resources/img/toolbar/${mod_path}/2.5x/${ext_path}*.svg`,
@@ -142,45 +129,31 @@ module.exports = function (grunt, rootpathprefix) {
                     },
                 }
             };
-        })
+        });
 
         return out;
+    };
+
+    const pngSpriteTasks = {
+        ...generate_sprite_tasks('word'),
+        ...generate_sprite_tasks('word', true),
+        ...generate_sprite_tasks('slide'),
+        ...generate_sprite_tasks('slide', true),
+        ...generate_sprite_tasks('cell'),
+        ...generate_sprite_tasks('cell', true),
+        ...generate_sprite_tasks('pdf'),
+        ...generate_sprite_tasks('pdf', true),
+        ...generate_sprite_tasks('draw'),
+        ...generate_sprite_tasks('draw', true),
+    };
+
+    function runPngSpriteTasks(taskNames) {
+        taskNames.forEach(taskName => {
+            buildPngSprite(grunt, taskName, pngSpriteTasks[taskName]);
+        });
     }
 
     grunt.initConfig({
-        sprite: {
-            // 'word-1x': configTemplate({
-            //     editor:'documenteditor',
-            //     spritename: sprite_name,
-            //     scale: '1x'
-            // }),
-            // 'word-big-1x': configTemplate({
-            //     editor:'documenteditor',
-            //     spritename: sprite_name_big,
-            //     scale: '1x',
-            //     extpath: 'big'
-            // }),
-            // 'word-huge-1x': configTemplate({
-            //     editor:'documenteditor',
-            //     spritename: sprite_name_huge,
-            //     scale: '1x',
-            //     extpath: 'huge'
-            // }),
-            ...generate_sprite_tasks('word'),
-            ...generate_sprite_tasks('word', mod2=true),
-
-            ...generate_sprite_tasks('slide'),
-            ...generate_sprite_tasks('slide', mod2=true),
-
-            ...generate_sprite_tasks('cell'),
-            ...generate_sprite_tasks('cell', true),
-
-            ...generate_sprite_tasks('pdf'),
-            ...generate_sprite_tasks('pdf', true),
-
-            ...generate_sprite_tasks('draw'),
-            ...generate_sprite_tasks('draw', true),
-        },
         svg_sprite: {
             options: {
                 svg: {
@@ -213,7 +186,7 @@ module.exports = function (grunt, rootpathprefix) {
                 },
             },
             ...generate_svg_sprite_tasks('word'),
-            ...generate_svg_sprite_tasks('word', mod=true),
+            ...generate_svg_sprite_tasks('word', true),
 
             ...generate_svg_sprite_tasks('slide'),
             ...generate_svg_sprite_tasks('slide', true),
@@ -222,7 +195,7 @@ module.exports = function (grunt, rootpathprefix) {
             ...generate_svg_sprite_tasks('cell', true),
 
             ...generate_svg_sprite_tasks('pdf'),
-            ...generate_svg_sprite_tasks('pdf', mod=true),
+            ...generate_svg_sprite_tasks('pdf', true),
 
             ...generate_svg_sprite_tasks('draw'),
             ...generate_svg_sprite_tasks('draw', true),
@@ -265,33 +238,53 @@ module.exports = function (grunt, rootpathprefix) {
         },
     });
 
-    // Load in `grunt-spritesmith`
-    grunt.loadNpmTasks('grunt-spritesmith');
     grunt.loadNpmTasks('grunt-svg-sprite');
 
-    grunt.registerTask('word-icons', ['sprite:word-1x', 'sprite:word-mod2-1x', 'sprite:word-big-1x', 'sprite:word-mod2-big-1x', 'sprite:word-huge-1x', 'sprite:word-mod2-huge-1x',
-                                        'sprite:word-2x', 'sprite:word-big-2x', 'sprite:word-huge-2x', 'sprite:word-mod2-2x', 'sprite:word-mod2-big-2x', 'sprite:word-mod2-huge-2x',
-                                        'sprite:word-1.25x', 'sprite:word-big-1.25x', 'sprite:word-huge-1.25x', 'sprite:word-mod2-1.25x', 'sprite:word-mod2-big-1.25x', 'sprite:word-mod2-huge-1.25x',
-                                        'sprite:word-1.5x', 'sprite:word-big-1.5x', 'sprite:word-huge-1.5x', 'sprite:word-mod2-1.5x', 'sprite:word-mod2-big-1.5x', 'sprite:word-mod2-huge-1.5x',
-                                        'sprite:word-1.75x', 'sprite:word-big-1.75x', 'sprite:word-huge-1.75x', 'sprite:word-mod2-1.75x', 'sprite:word-mod2-big-1.75x', 'sprite:word-mod2-huge-1.75x']);
-    grunt.registerTask('slide-icons', ['sprite:slide-1x', 'sprite:slide-big-1x','sprite:slide-2x', 'sprite:slide-big-2x',
-                                        'sprite:slide-1.5x', 'sprite:slide-big-1.5x',
-                                        'sprite:slide-1.25x', 'sprite:slide-big-1.25x',
-                                        'sprite:slide-1.75x', 'sprite:slide-big-1.75x']);
-    grunt.registerTask('cell-icons', ['sprite:cell-1x', 'sprite:cell-big-1x','sprite:cell-2x', 'sprite:cell-big-2x',
-                                        'sprite:cell-1.5x', 'sprite:cell-big-1.5x',
-                                        'sprite:cell-1.25x', 'sprite:cell-big-1.25x',
-                                        'sprite:cell-1.75x', 'sprite:cell-big-1.75x']);
-    grunt.registerTask('pdf-icons', ['sprite:pdf-1x', 'sprite:pdf-big-1x', 'sprite:pdf-huge-1x', 'sprite:pdf-2x', 'sprite:pdf-big-2x', 'sprite:pdf-huge-2x',
-                                        'sprite:pdf-1.25x', 'sprite:pdf-big-1.25x', 'sprite:pdf-huge-1.25x',
-                                        'sprite:pdf-1.5x', 'sprite:pdf-big-1.5x', 'sprite:pdf-huge-1.5x',
-                                        'sprite:pdf-1.75x', 'sprite:pdf-big-1.75x', 'sprite:pdf-huge-1.75x']);
+    const allPngTaskNames = Object.keys(pngSpriteTasks);
+    const wordTaskNames = [
+        'word-1x', 'word-mod2-1x', 'word-big-1x', 'word-mod2-big-1x', 'word-huge-1x', 'word-mod2-huge-1x',
+        'word-2x', 'word-big-2x', 'word-huge-2x', 'word-mod2-2x', 'word-mod2-big-2x', 'word-mod2-huge-2x',
+        'word-1.25x', 'word-big-1.25x', 'word-huge-1.25x', 'word-mod2-1.25x', 'word-mod2-big-1.25x', 'word-mod2-huge-1.25x',
+        'word-1.5x', 'word-big-1.5x', 'word-huge-1.5x', 'word-mod2-1.5x', 'word-mod2-big-1.5x', 'word-mod2-huge-1.5x',
+        'word-1.75x', 'word-big-1.75x', 'word-huge-1.75x', 'word-mod2-1.75x', 'word-mod2-big-1.75x', 'word-mod2-huge-1.75x'
+    ];
+    const slideTaskNames = [
+        'slide-1x', 'slide-big-1x', 'slide-2x', 'slide-big-2x',
+        'slide-1.5x', 'slide-big-1.5x', 'slide-1.25x', 'slide-big-1.25x', 'slide-1.75x', 'slide-big-1.75x'
+    ];
+    const cellTaskNames = [
+        'cell-1x', 'cell-big-1x', 'cell-2x', 'cell-big-2x',
+        'cell-1.5x', 'cell-big-1.5x', 'cell-1.25x', 'cell-big-1.25x', 'cell-1.75x', 'cell-big-1.75x'
+    ];
+    const pdfTaskNames = [
+        'pdf-1x', 'pdf-big-1x', 'pdf-huge-1x', 'pdf-2x', 'pdf-big-2x', 'pdf-huge-2x',
+        'pdf-1.25x', 'pdf-big-1.25x', 'pdf-huge-1.25x',
+        'pdf-1.5x', 'pdf-big-1.5x', 'pdf-huge-1.5x',
+        'pdf-1.75x', 'pdf-big-1.75x', 'pdf-huge-1.75x'
+    ];
+    const drawTaskNames = [
+        'draw-1x', 'draw-big-1x', 'draw-2x', 'draw-big-2x',
+        'draw-1.25x', 'draw-big-1.25x', 'draw-1.5x', 'draw-big-1.5x', 'draw-1.75x', 'draw-big-1.75x'
+    ];
 
-    grunt.registerTask('draw-icons', ['sprite:draw-1x', 'sprite:draw-big-1x', 'sprite:draw-2x', 'sprite:draw-big-2x',
-                                        'sprite:draw-1.25x', 'sprite:draw-big-1.25x',
-                                        'sprite:draw-1.5x', 'sprite:draw-big-1.5x',
-                                        'sprite:draw-1.75x', 'sprite:draw-big-1.75x']);
-    grunt.registerTask('png_sprite', ['sprite']);
+    grunt.registerTask('word-icons', function () {
+        runPngSpriteTasks(wordTaskNames);
+    });
+    grunt.registerTask('slide-icons', function () {
+        runPngSpriteTasks(slideTaskNames);
+    });
+    grunt.registerTask('cell-icons', function () {
+        runPngSpriteTasks(cellTaskNames);
+    });
+    grunt.registerTask('pdf-icons', function () {
+        runPngSpriteTasks(pdfTaskNames);
+    });
+    grunt.registerTask('draw-icons', function () {
+        runPngSpriteTasks(drawTaskNames);
+    });
+    grunt.registerTask('png_sprite', function () {
+        runPngSpriteTasks(allPngTaskNames);
+    });
 
     grunt.registerTask('all-icons-sprite', ['png_sprite','svg_sprite']);
     grunt.registerTask('default', ['all-icons-sprite']);

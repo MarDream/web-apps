@@ -292,7 +292,7 @@ define([
         txtAddress: 'address: ',
         txtMail: 'email: ',
         txtTel: 'tel.: ',
-        txtEdition: 'Integration Edition '
+        txtEdition: ''
 
     }, Common.Views.About || {}));
 });

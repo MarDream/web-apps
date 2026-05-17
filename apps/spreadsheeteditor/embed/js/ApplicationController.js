@@ -930,23 +930,8 @@ SSE.ApplicationController = new(function(){
     function setBranding(value) {
         if ( value && value.logo) {
             var logo = $('#header-logo');
-            if (value.logo.visible===false) {
-                logo.addClass('hidden');
-                return;
-            }
-
-            if (value.logo.image || value.logo.imageEmbedded) {
-                logo.html('<img src="'+(value.logo.image || value.logo.imageEmbedded)+'" style="max-width:300px; max-height:20px;"/>');
-                logo.css({'background-image': 'none', width: 'auto', height: 'auto'});
-
-                value.logo.imageEmbedded && console.log("Obsolete: The 'imageEmbedded' parameter of the 'customization.logo' section is deprecated. Please use 'image' parameter instead.");
-            }
-
-            if (value.logo.url) {
-                logo.attr('href', value.logo.url);
-            } else if (value.logo.url!==undefined) {
-                logo.removeAttr('href');logo.removeAttr('target');
-            }
+            logo.addClass('hidden');
+            logo.parent().hide();
         }
     }
     // Helpers
